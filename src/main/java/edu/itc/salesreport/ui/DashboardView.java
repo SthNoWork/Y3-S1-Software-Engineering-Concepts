@@ -15,7 +15,7 @@ public final class DashboardView {
     public DashboardView(ReportViewModel vm) {
         Label month = new Label();
         month.textProperty().bind(Bindings.createStringBinding(
-                () -> "Month: " + (vm.monthProperty().get() != null ? vm.monthProperty().get() : "(none)"),
+                () -> "Month: " + vm.monthProperty().get(),
                 vm.monthProperty()));
 
         Label total = new Label();
@@ -23,9 +23,7 @@ public final class DashboardView {
         total.textProperty().bind(vm.totalRevenueTextProperty());
 
         Label branches = new Label();
-        branches.textProperty().bind(Bindings.createStringBinding(
-                () -> vm.summaries().size() + " branch(es) loaded",
-                vm.summaries()));
+        branches.textProperty().bind(Bindings.size(vm.summaries()).asString("%d branch(es) loaded"));
 
         ProgressIndicator spinner = new ProgressIndicator();
         spinner.progressProperty().bind(vm.progressProperty());

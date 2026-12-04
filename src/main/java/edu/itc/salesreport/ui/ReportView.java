@@ -79,7 +79,7 @@ public final class ReportView {
         table.getColumns().add(column("Discounts", s -> s.totalDiscount().toPlainString()));
         table.getColumns().add(column("Receipts", s -> String.valueOf(s.receiptCount())));
         table.getColumns().add(column("Avg basket", s -> s.averageBasket().toPlainString()));
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEXIBLE);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
         TextField search = new TextField();
         search.setPromptText("Filter products");

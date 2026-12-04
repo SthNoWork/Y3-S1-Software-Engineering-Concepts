@@ -44,18 +44,16 @@ class ReportViewModelTest {
     }
 
     static BranchSummary summary(String branch, String revenue) {
-        var rice = new ProductTotal("SKU-1001", "Jasmine Rice 5kg", "Grocery", 5, new BigDecimal(revenue));
-        var water = new ProductTotal("SKU-2001", "Mineral Water 1.5L", "Beverages", 10, new BigDecimal("50.00"));
+        var rice = new ProductTotal("SKU-1001", "Jasmine Rice 5kg", new BigDecimal(revenue), 5);
+        var water = new ProductTotal("SKU-2001", "Mineral Water 1.5L", new BigDecimal("50.00"), 10);
         return new BranchSummary(
                 branch,
                 new BigDecimal(revenue),
                 BigDecimal.ZERO,
                 10,
-                new BigDecimal("20.00"),
                 Map.of("Grocery", new BigDecimal(revenue)),
-                Map.of(PaymentMethod.CASH, new BigDecimal(revenue)),
                 List.of(rice, water),
-                0
+                Map.of(PaymentMethod.CASH, new BigDecimal(revenue))
         );
     }
 
@@ -222,5 +220,38 @@ class ReportViewModelTest {
 
         assertTrue(viewerObserved.contains("USD 600.00"));
         assertTrue(dashboardObserved.contains("USD 600.00"));
+    }
+
+    @Test
+    void monthChoicesContainsLast12MonthsEndingAtClockMonth() {
+        assertEquals(12, vm.monthChoices().size());
+        assertEquals(YearMonth.of(2026, 9), vm.monthChoices().get(0));
+        assertEquals(YearMonth.of(2025, 10), vm.monthChoices().get(11));
+    }
+
+    @Test
+    void allBranchesSelectedByDefaultAndCanBeToggled() {
+        assertEquals(ReportViewModel.BRANCHES, vm.selectedBranches());
+
+        vm.branchSelectedProperty("REP").set(false);
+        assertEquals(List.of("PNH", "BTB"), vm.selectedBranches());
+
+        // cancel while not loading is a safe no-op
+        assertFalse(vm.cancelCommand().isExecutable());
+        vm.cancelCommand().execute();
+        assertFalse(vm.loadingProperty().get());
+    }
+
+    @Test
+    void productFilterEmptyOrBlankShowsAllProducts() {
+        vm.monthProperty().set(AUG);
+        vm.generateCommand().execute();
+        jobs.runNext();
+
+        vm.productFilterProperty().set("jasmine");
+        assertEquals(1, vm.visibleProducts().size());
+
+        vm.productFilterProperty().set("   ");
+        assertEquals(2, vm.visibleProducts().size());
     }
 }

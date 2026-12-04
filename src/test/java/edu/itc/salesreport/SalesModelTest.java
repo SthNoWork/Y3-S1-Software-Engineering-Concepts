@@ -45,7 +45,7 @@ class SalesModelTest {
         BranchSummary summary = model.summary();
         assertEquals(new BigDecimal("52.00"), summary.totalRevenue());
         assertEquals(3, summary.receiptCount());
-        assertEquals(1, summary.rejectedCount());
+        assertEquals(1, model.data().rejected().size());
     }
 
     @Test

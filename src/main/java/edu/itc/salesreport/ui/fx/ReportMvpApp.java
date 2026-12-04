@@ -1,5 +1,6 @@
 package edu.itc.salesreport.ui.fx;
 
+import edu.itc.salesreport.ui.ErrorDisplay;
 import edu.itc.salesreport.ui.ReportController;
 import edu.itc.salesreport.ui.SalesModel;
 import edu.itc.salesreport.ui.mvp.ReportPresenter;
@@ -20,7 +21,18 @@ public class ReportMvpApp extends Application {
         Path dataDir = Path.of("data");
         Clock clock = Clock.systemDefaultZone();
 
-        ReportController controller = new ReportController(model, dataDir, clock, screen::showError);
+        ErrorDisplay errors = new ErrorDisplay() {
+            @Override
+            public void showError(String message) {
+                screen.showError(message);
+            }
+
+            @Override
+            public void clearError() {
+                screen.showError("");
+            }
+        };
+        ReportController controller = new ReportController(model, dataDir, clock, errors);
         ReportPresenter presenter = new ReportPresenter(model, screen, controller);
         model.addListener(presenter);
         screen.attach(presenter);

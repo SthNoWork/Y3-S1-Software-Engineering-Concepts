@@ -8,97 +8,53 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
 
-public class CsvTransactionParser implements TransactionParser {
-    private static final Set<String> VALID_BRANCHES = Set.of("PNH", "REP", "BTB");
-    private static final Set<String> VALID_CATEGORIES = Set.of(
-            "Grocery", "Beverages", "Household", "Personal Care", "Electronics", "Stationery"
-    );
+/** Stateless, therefore safe to share between threads. */
+public final class CsvTransactionParser implements TransactionParser {
+    public static final Set<String> VALID_BRANCHES = Set.of("PNH", "REP", "BTB");
+    public static final Set<String> CATEGORIES = Set.of(
+            "Grocery", "Beverages", "Household", "Personal Care", "Electronics", "Stationery");
 
     @Override
     public SaleTransaction parse(String line) throws InvalidRowException {
         if (line == null || line.isBlank()) {
             throw new InvalidRowException("Line is empty or null");
         }
-
-        String[] parts = line.split(",", -1);
-        if (parts.length != 10) {
-            throw new InvalidRowException("Expected 10 comma-separated fields, got " + parts.length);
+        String[] f = line.split(",", -1);
+        if (f.length != 10) {
+            throw new InvalidRowException("expected 10 fields but found " + f.length);
         }
-
-        for (int i = 0; i < parts.length; i++) {
-            parts[i] = parts[i].trim();
-            if (parts[i].isEmpty()) {
+        for (int i = 0; i < f.length; i++) {
+            f[i] = f[i].trim();
+            if (f[i].isEmpty()) {
                 throw new InvalidRowException("Field " + i + " is empty");
             }
         }
-
-        String branch = parts[0];
-        if (!VALID_BRANCHES.contains(branch)) {
-            throw new InvalidRowException("Unrecognized branch: " + branch);
+        if (!VALID_BRANCHES.contains(f[0])) {
+            throw new InvalidRowException("Unrecognized branch: " + f[0]);
         }
-
-        LocalDate date;
         try {
-            date = LocalDate.parse(parts[1]);
-        } catch (DateTimeParseException e) {
-            throw new InvalidRowException("Invalid date format: " + parts[1], e);
-        }
-
-        String receiptNo = parts[2];
-        String sku = parts[3];
-        String productName = parts[4];
-
-        String category = parts[5];
-        if (!VALID_CATEGORIES.contains(category)) {
-            throw new InvalidRowException("Unrecognized category: " + category);
-        }
-
-        int quantity;
-        try {
-            quantity = Integer.parseInt(parts[6]);
-        } catch (NumberFormatException e) {
-            throw new InvalidRowException("Invalid quantity integer: " + parts[6], e);
-        }
-        if (quantity <= 0) {
-            throw new InvalidRowException("Quantity must be positive: " + quantity);
-        }
-
-        BigDecimal unitPrice;
-        try {
-            unitPrice = new BigDecimal(parts[7]);
-        } catch (NumberFormatException e) {
-            throw new InvalidRowException("Invalid unit price: " + parts[7], e);
-        }
-        if (unitPrice.compareTo(BigDecimal.ZERO) < 0) {
-            throw new InvalidRowException("Unit price cannot be negative: " + unitPrice);
-        }
-
-        BigDecimal discount;
-        try {
-            discount = new BigDecimal(parts[8]);
-        } catch (NumberFormatException e) {
-            throw new InvalidRowException("Invalid discount: " + parts[8], e);
-        }
-        if (discount.compareTo(BigDecimal.ZERO) < 0) {
-            throw new InvalidRowException("Discount cannot be negative: " + discount);
-        }
-
-        BigDecimal gross = unitPrice.multiply(BigDecimal.valueOf(quantity));
-        if (discount.compareTo(gross) > 0) {
-            throw new InvalidRowException("Discount (" + discount + ") exceeds gross revenue (" + gross + ")");
-        }
-
-        PaymentMethod paymentMethod;
-        try {
-            paymentMethod = PaymentMethod.valueOf(parts[9]);
+            int quantity = Integer.parseInt(f[6]);
+            BigDecimal unitPrice = new BigDecimal(f[7]);
+            BigDecimal discount = new BigDecimal(f[8]);
+            if (quantity <= 0) {
+                throw new InvalidRowException("quantity must be > 0");
+            }
+            if (unitPrice.signum() < 0 || discount.signum() < 0) {
+                throw new InvalidRowException("negative price or discount");
+            }
+            BigDecimal gross = unitPrice.multiply(BigDecimal.valueOf(quantity));
+            if (discount.compareTo(gross) > 0) {
+                throw new InvalidRowException("Discount (" + discount + ") exceeds gross revenue (" + gross + ")");
+            }
+            if (!CATEGORIES.contains(f[5])) {
+                throw new InvalidRowException("unknown category " + f[5]);
+            }
+            return new SaleTransaction(f[0], LocalDate.parse(f[1]), f[2], f[3], f[4],
+                    f[5], quantity, unitPrice, discount, PaymentMethod.valueOf(f[9]));
+        } catch (NumberFormatException | DateTimeParseException e) {
+            throw new InvalidRowException("unparsable field: " + e.getMessage());
         } catch (IllegalArgumentException e) {
-            throw new InvalidRowException("Invalid payment method: " + parts[9], e);
+            throw new InvalidRowException("unknown payment method " + f[9]);
         }
-
-        return new SaleTransaction(
-                branch, date, receiptNo, sku, productName, category,
-                quantity, unitPrice, discount, paymentMethod
-        );
     }
 }
-

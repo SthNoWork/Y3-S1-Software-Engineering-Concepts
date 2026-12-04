@@ -23,7 +23,7 @@ public class ReportViewerApp extends Application {
         var reader = new CsvMonthReader(new CsvTransactionParser());
         var aggregator = new DefaultSalesAggregator();
         SummarySource source = (month, branch) -> {
-            MonthData data = reader.read(dataDir, month);
+            MonthData data = reader.readBranch(dataDir, month, branch);
             return aggregator.aggregate(branch, data.rows(), data.rejected().size());
         };
 

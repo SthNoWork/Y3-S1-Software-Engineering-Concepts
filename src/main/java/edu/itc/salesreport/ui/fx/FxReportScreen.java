@@ -66,7 +66,7 @@ public class FxReportScreen extends BorderPane implements ReportScreen {
         discCol.setCellValueFactory(d -> new SimpleStringProperty("$" + d.getValue().discount()));
 
         table.getColumns().addAll(dateCol, rCol, prodCol, catCol, qtyCol, revCol, discCol);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEXIBLE);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
         CategoryAxis xAxis = new CategoryAxis();
         xAxis.setLabel("Category");

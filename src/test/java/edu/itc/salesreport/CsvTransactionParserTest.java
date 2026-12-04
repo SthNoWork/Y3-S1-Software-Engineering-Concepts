@@ -24,7 +24,7 @@ class CsvTransactionParserTest {
     }
 
     @Test
-    void parsesValidLineCorrectly() {
+    void parsesValidLineCorrectly() throws InvalidRowException {
         String line = "PNH,2026-09-01,PNH-000123,SKU-1001,Jasmine Rice 5kg,Grocery,2,6.50,0.00,KHQR";
         SaleTransaction tx = parser.parse(line);
 

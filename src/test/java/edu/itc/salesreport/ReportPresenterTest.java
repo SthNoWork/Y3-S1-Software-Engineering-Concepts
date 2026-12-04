@@ -2,6 +2,7 @@ package edu.itc.salesreport;
 
 import edu.itc.salesreport.model.PaymentMethod;
 import edu.itc.salesreport.model.SaleTransaction;
+import edu.itc.salesreport.ui.ErrorDisplay;
 import edu.itc.salesreport.ui.ReportController;
 import edu.itc.salesreport.ui.SalesEvent;
 import edu.itc.salesreport.ui.SalesModel;
@@ -54,12 +55,26 @@ class ReportPresenterTest {
         }
     }
 
+    private static ErrorDisplay errorDisplay(ReportScreen screen) {
+        return new ErrorDisplay() {
+            @Override
+            public void showError(String message) {
+                screen.showError(message);
+            }
+
+            @Override
+            public void clearError() {
+                screen.showError("");
+            }
+        };
+    }
+
     @Test
     void presenterFormatsCurrencyWithCommasAndTwoDecimalsWithoutJavaFx(@TempDir Path tempDir) throws IOException {
         Path dataDir = TestData.createTestDataset(tempDir);
         SalesModel model = new SalesModel();
         FakeScreen screen = new FakeScreen();
-        ReportController controller = new ReportController(model, dataDir, Clock.systemDefaultZone(), screen::showError);
+        ReportController controller = new ReportController(model, dataDir, Clock.systemDefaultZone(), errorDisplay(screen));
         ReportPresenter presenter = new ReportPresenter(model, screen, controller);
 
         model.addListener(presenter);
@@ -79,7 +94,7 @@ class ReportPresenterTest {
         Path dataDir = TestData.createTestDataset(tempDir);
         SalesModel model = new SalesModel();
         FakeScreen screen = new FakeScreen();
-        ReportController controller = new ReportController(model, dataDir, Clock.systemDefaultZone(), screen::showError);
+        ReportController controller = new ReportController(model, dataDir, Clock.systemDefaultZone(), errorDisplay(screen));
         ReportPresenter presenter = new ReportPresenter(model, screen, controller);
 
         model.addListener(presenter);
@@ -94,7 +109,7 @@ class ReportPresenterTest {
     void presenterHandlesErrorsViaScreen() {
         SalesModel model = new SalesModel();
         FakeScreen screen = new FakeScreen();
-        ReportController controller = new ReportController(model, Path.of("nonexistent"), Clock.systemDefaultZone(), screen::showError);
+        ReportController controller = new ReportController(model, Path.of("nonexistent"), Clock.systemDefaultZone(), errorDisplay(screen));
         ReportPresenter presenter = new ReportPresenter(model, screen, controller);
 
         presenter.showError("Test error");

@@ -219,9 +219,8 @@ public final class ReportViewModel {
                     mergedProducts.merge(pt.sku(), pt, (a, b) -> new ProductTotal(
                             a.sku(),
                             a.productName(),
-                            a.category(),
-                            a.totalQuantity() + b.totalQuantity(),
-                            a.totalRevenue().add(b.totalRevenue())
+                            a.revenue().add(b.revenue()),
+                            a.quantity() + b.quantity()
                     ));
                 }
             }

@@ -1,6 +1,7 @@
 package edu.itc.salesreport.ingest;
 
-public class InvalidRowException extends RuntimeException {
+/** A row that fails validation; reported as an anomaly, never fatal. */
+public class InvalidRowException extends Exception {
     public InvalidRowException(String message) {
         super(message);
     }
@@ -9,4 +10,3 @@ public class InvalidRowException extends RuntimeException {
         super(message, cause);
     }
 }
-

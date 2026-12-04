@@ -12,6 +12,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -24,11 +25,7 @@ public class CsvMonthReader {
     }
 
     public MonthData read(Path dataDir, YearMonth month) throws IOException {
-        Path monthDir = dataDir.resolve(month.toString());
-        if (!Files.exists(monthDir) || !Files.isDirectory(monthDir)) {
-            throw new NoSuchFileException(monthDir.toString());
-        }
-
+        Path monthDir = requireMonthDir(dataDir, month);
         List<Path> matchingFiles;
         try (Stream<Path> stream = Files.list(monthDir)) {
             matchingFiles = stream
@@ -37,7 +34,35 @@ public class CsvMonthReader {
                     .sorted(Comparator.comparing(p -> p.getFileName().toString()))
                     .toList();
         }
+        return readFiles(month, matchingFiles);
+    }
 
+    public MonthData readBranch(Path dataDir, YearMonth month, String branch) throws IOException {
+        Path monthDir = requireMonthDir(dataDir, month);
+        String prefix = branch.trim().toUpperCase(Locale.ROOT) + "-";
+        List<Path> matchingFiles;
+        try (Stream<Path> stream = Files.list(monthDir)) {
+            matchingFiles = stream
+                    .filter(Files::isRegularFile)
+                    .filter(p -> {
+                        String name = p.getFileName().toString();
+                        return name.startsWith(prefix) && FILE_PATTERN.matcher(name).matches();
+                    })
+                    .sorted(Comparator.comparing(p -> p.getFileName().toString()))
+                    .toList();
+        }
+        return readFiles(month, matchingFiles);
+    }
+
+    private static Path requireMonthDir(Path dataDir, YearMonth month) throws NoSuchFileException {
+        Path monthDir = dataDir.resolve(month.toString());
+        if (!Files.exists(monthDir) || !Files.isDirectory(monthDir)) {
+            throw new NoSuchFileException(monthDir.toString());
+        }
+        return monthDir;
+    }
+
+    private MonthData readFiles(YearMonth month, List<Path> matchingFiles) throws IOException {
         List<SaleTransaction> transactions = new ArrayList<>();
         List<String> rejected = new ArrayList<>();
 
@@ -64,4 +89,3 @@ public class CsvMonthReader {
         return new MonthData(month, transactions, rejected);
     }
 }
-

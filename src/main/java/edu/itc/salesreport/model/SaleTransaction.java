@@ -16,9 +16,14 @@ public record SaleTransaction(
         BigDecimal discount,
         PaymentMethod paymentMethod
 ) {
+    /** quantity x unit_price - discount, scale 2, HALF_UP. */
+    public BigDecimal revenue() {
+        return unitPrice.multiply(BigDecimal.valueOf(quantity))
+                .subtract(discount)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
     public BigDecimal lineRevenue() {
-        BigDecimal gross = unitPrice.multiply(BigDecimal.valueOf(quantity));
-        return gross.subtract(discount).setScale(2, RoundingMode.HALF_UP);
+        return revenue();
     }
 }
-

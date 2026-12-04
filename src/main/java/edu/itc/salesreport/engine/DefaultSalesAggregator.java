@@ -16,9 +16,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 
-public class DefaultSalesAggregator implements SalesAggregator {
+public class DefaultSalesAggregator {
 
-    @Override
     public BranchSummary aggregate(String branch, List<SaleTransaction> transactions, int rejectedCount) {
         String filterBranch = (branch == null || branch.isBlank()) ? "ALL" : branch.trim().toUpperCase();
 
@@ -74,12 +73,10 @@ public class DefaultSalesAggregator implements SalesAggregator {
                 filterBranch,
                 totalRevenue.setScale(2, RoundingMode.HALF_UP),
                 totalDiscount.setScale(2, RoundingMode.HALF_UP),
-                (int) distinctReceipts,
-                averageBasket,
+                distinctReceipts,
                 revenueByCategory,
-                revenueByPaymentMethod,
                 topProducts,
-                rejectedCount
+                revenueByPaymentMethod
         );
     }
 
@@ -102,7 +99,7 @@ public class DefaultSalesAggregator implements SalesAggregator {
         }
 
         ProductTotal toProductTotal() {
-            return new ProductTotal(sku, productName, category, quantity, revenue);
+            return new ProductTotal(sku, productName, revenue, quantity);
         }
     }
 }

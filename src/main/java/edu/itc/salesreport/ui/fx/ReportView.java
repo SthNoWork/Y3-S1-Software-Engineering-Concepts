@@ -78,7 +78,7 @@ public class ReportView extends BorderPane implements SalesModelListener, ErrorD
         ));
 
         table.getColumns().addAll(dateCol, rCol, prodCol, catCol, qtyCol, revCol, discCol);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEXIBLE);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
         CategoryAxis xAxis = new CategoryAxis();
         xAxis.setLabel("Category");

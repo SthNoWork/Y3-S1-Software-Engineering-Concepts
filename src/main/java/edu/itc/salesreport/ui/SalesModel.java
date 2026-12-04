@@ -1,7 +1,6 @@
 package edu.itc.salesreport.ui;
 
 import edu.itc.salesreport.engine.DefaultSalesAggregator;
-import edu.itc.salesreport.engine.SalesAggregator;
 import edu.itc.salesreport.ingest.CsvMonthReader;
 import edu.itc.salesreport.ingest.CsvTransactionParser;
 import edu.itc.salesreport.ingest.MonthData;
@@ -19,14 +18,14 @@ public class SalesModel {
     private String branch = "ALL";
     private MonthData data = null;
     private final CsvMonthReader reader;
-    private final SalesAggregator aggregator;
+    private final DefaultSalesAggregator aggregator;
     private final CopyOnWriteArrayList<SalesModelListener> listeners = new CopyOnWriteArrayList<>();
 
     public SalesModel() {
         this(new CsvMonthReader(new CsvTransactionParser()), new DefaultSalesAggregator());
     }
 
-    public SalesModel(CsvMonthReader reader, SalesAggregator aggregator) {
+    public SalesModel(CsvMonthReader reader, DefaultSalesAggregator aggregator) {
         this.reader = reader;
         this.aggregator = aggregator;
     }
